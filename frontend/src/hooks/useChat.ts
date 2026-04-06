@@ -98,7 +98,7 @@ export function useChat(conversationId: string | null) {
                   role: "assistant",
                   content: fullContent,
                   model: model || null,
-                  tokens_used: data.tokens_used || null,
+                  tokens_used: data.tokens_used ?? null,
                   created_at: new Date().toISOString(),
                 };
                 setMessages((prev) => [...prev, assistantMsg]);
