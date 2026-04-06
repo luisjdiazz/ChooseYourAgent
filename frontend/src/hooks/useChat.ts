@@ -42,6 +42,71 @@ export function useChat(conversationId: string | null) {
       };
       setMessages((prev) => [...prev, userMsg]);
 
+      // Handle image generation
+      if (model === "gpt-image") {
+        try {
+          setStreamingContent("Generating image...");
+          const result = await api.generateImage(text);
+          if (result.error) {
+            setError(result.detail || "Image generation failed");
+            setIsStreaming(false);
+            setStreamingContent("");
+            return;
+          }
+          const taskId = result.taskId;
+          if (!taskId) {
+            setError("No task ID returned");
+            setIsStreaming(false);
+            setStreamingContent("");
+            return;
+          }
+          // Poll for result (successFlag: 0=generating, 1=success, 2=failed)
+          let imageUrl: string | null = null;
+          for (let i = 0; i < 40; i++) {
+            await new Promise((r) => setTimeout(r, 5000));
+            const status = await api.getImageStatus(taskId);
+            const taskData = (status as Record<string, unknown>).data as Record<string, unknown> | undefined;
+            if (!taskData) continue;
+            const flag = taskData.successFlag as number;
+            const progress = taskData.progress as string | undefined;
+            if (flag === 1) {
+              const response = taskData.response as Record<string, unknown> | undefined;
+              const urls = (response?.resultUrls || response?.result_urls) as string[] | undefined;
+              imageUrl = urls?.[0] || null;
+              break;
+            }
+            if (flag === 2) {
+              setError((taskData.errorMessage as string) || "Image generation failed");
+              setIsStreaming(false);
+              setStreamingContent("");
+              return;
+            }
+            const pct = progress ? `${Math.round(parseFloat(progress) * 100)}%` : "";
+            setStreamingContent(`Generating image... ${pct} (${(i + 1) * 5}s)`);
+          }
+          const content = imageUrl
+            ? `![Generated Image](${imageUrl})`
+            : "Image generation timed out";
+          const assistantMsg: Message = {
+            id: `img-${Date.now()}`,
+            role: "assistant",
+            content,
+            model: "gpt-image",
+            tokens_used: null,
+            created_at: new Date().toISOString(),
+          };
+          setMessages((prev) => [...prev, assistantMsg]);
+          setStreamingContent("");
+          setIsStreaming(false);
+          return;
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Image generation error");
+          setIsStreaming(false);
+          setStreamingContent("");
+          return;
+        }
+      }
+
       try {
         const controller = new AbortController();
         abortRef.current = controller;

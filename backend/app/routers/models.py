@@ -3,27 +3,25 @@ from fastapi import APIRouter
 router = APIRouter(prefix="/models", tags=["models"])
 
 MODELS = [
-    # OpenAI
-    {"id": "gpt-4.1", "name": "GPT-4.1", "provider": "OpenAI"},
-    {"id": "gpt-4.1-mini", "name": "GPT-4.1 Mini", "provider": "OpenAI"},
-    {"id": "gpt-4.1-nano", "name": "GPT-4.1 Nano", "provider": "OpenAI"},
-    {"id": "gpt-4o", "name": "GPT-4o", "provider": "OpenAI"},
-    {"id": "gpt-4o-mini", "name": "GPT-4o Mini", "provider": "OpenAI"},
-    {"id": "o4-mini", "name": "o4-mini", "provider": "OpenAI"},
-    {"id": "o3", "name": "o3", "provider": "OpenAI"},
-    {"id": "o3-mini", "name": "o3-mini", "provider": "OpenAI"},
-    {"id": "codex-mini", "name": "Codex Mini", "provider": "OpenAI"},
-    # Anthropic
-    {"id": "claude-opus-4-20250514", "name": "Claude Opus 4", "provider": "Anthropic"},
-    {"id": "claude-sonnet-4-20250514", "name": "Claude Sonnet 4", "provider": "Anthropic"},
-    {"id": "claude-3-5-haiku-20241022", "name": "Claude 3.5 Haiku", "provider": "Anthropic"},
-    # Google
-    {"id": "gemini-2.5-pro", "name": "Gemini 2.5 Pro", "provider": "Google"},
-    {"id": "gemini-2.5-flash", "name": "Gemini 2.5 Flash", "provider": "Google"},
-    {"id": "gemini-2.0-flash", "name": "Gemini 2.0 Flash", "provider": "Google"},
+    # OpenAI / GPT
+    {"id": "gpt-5-2", "name": "GPT-5.2", "provider": "OpenAI", "cost": "~$0.05/msg", "status": "stable"},
+    # Anthropic / Claude
+    {"id": "claude-opus-4-6", "name": "Claude Opus 4.6", "provider": "Anthropic", "cost": "~$0.08/msg", "status": "intermittent"},
+    {"id": "claude-sonnet-4-6", "name": "Claude Sonnet 4.6", "provider": "Anthropic", "cost": "~$0.03/msg", "status": "intermittent"},
+    {"id": "claude-opus-4-5", "name": "Claude Opus 4.5", "provider": "Anthropic", "cost": "~$0.06/msg", "status": "intermittent"},
+    {"id": "claude-sonnet-4-5", "name": "Claude Sonnet 4.5", "provider": "Anthropic", "cost": "~$0.02/msg", "status": "intermittent"},
+    {"id": "claude-haiku-4-5", "name": "Claude Haiku 4.5", "provider": "Anthropic", "cost": "~$0.005/msg", "status": "intermittent"},
+    # Google / Gemini
+    {"id": "gemini-3.1-pro", "name": "Gemini 3.1 Pro", "provider": "Google", "cost": "~$0.03/msg", "status": "stable"},
+    {"id": "gemini-3-pro", "name": "Gemini 3 Pro", "provider": "Google", "cost": "~$0.03/msg", "status": "stable"},
+    {"id": "gemini-3-flash", "name": "Gemini 3 Flash", "provider": "Google", "cost": "~$0.01/msg", "status": "stable"},
+    {"id": "gemini-2.5-pro", "name": "Gemini 2.5 Pro", "provider": "Google", "cost": "~$0.02/msg", "status": "stable"},
+    {"id": "gemini-2.5-flash", "name": "Gemini 2.5 Flash", "provider": "Google", "cost": "~$0.01/msg", "status": "stable"},
     # DeepSeek
-    {"id": "deepseek-chat", "name": "DeepSeek V3", "provider": "DeepSeek"},
-    {"id": "deepseek-reasoner", "name": "DeepSeek R1", "provider": "DeepSeek"},
+    {"id": "deepseek-chat", "name": "DeepSeek V3", "provider": "DeepSeek", "cost": "~$0.005/msg", "status": "intermittent"},
+    {"id": "deepseek-reasoner", "name": "DeepSeek R1", "provider": "DeepSeek", "cost": "~$0.01/msg", "status": "intermittent"},
+    # Image Generation
+    {"id": "gpt-image", "name": "GPT Image (4o)", "provider": "OpenAI", "type": "image", "cost": "~$0.04/image", "status": "stable"},
 ]
 
 

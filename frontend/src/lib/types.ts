@@ -38,4 +38,7 @@ export interface ModelInfo {
   id: string;
   name: string;
   provider: string;
+  type?: "image";
+  cost?: string;
+  status?: "stable" | "intermittent";
 }

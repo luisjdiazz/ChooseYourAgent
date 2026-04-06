@@ -23,31 +23,28 @@ export default function ConversationPage() {
 
   const [model, setModel] = useState(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("cya_last_model") || "gpt-4o";
+      return localStorage.getItem("cya_last_model") || "gemini-2.5-flash";
     }
-    return "gpt-4o";
+    return "gemini-2.5-flash";
   });
 
   const initialMsgSent = useRef(false);
+  const [conversationLoaded, setConversationLoaded] = useState(false);
 
   useEffect(() => {
-    loadConversation(id);
+    setConversationLoaded(false);
+    loadConversation(id).then(() => setConversationLoaded(true));
   }, [id, loadConversation]);
 
   // Handle initial message from new chat page
   useEffect(() => {
     const msg = searchParams.get("msg");
-    if (msg && !initialMsgSent.current && messages.length === 0) {
+    if (msg && !initialMsgSent.current && conversationLoaded) {
       initialMsgSent.current = true;
-      // Small delay to ensure conversation is loaded
-      const timer = setTimeout(() => {
-        sendMessage(msg, model);
-        // Clean the URL
-        window.history.replaceState({}, "", `/chat/${id}`);
-      }, 300);
-      return () => clearTimeout(timer);
+      sendMessage(msg, model);
+      window.history.replaceState({}, "", `/chat/${id}`);
     }
-  }, [searchParams, messages.length, id, model, sendMessage]);
+  }, [searchParams, conversationLoaded, id, model, sendMessage]);
 
   function handleSend(text: string) {
     sendMessage(text, model);

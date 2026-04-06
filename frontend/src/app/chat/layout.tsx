@@ -45,8 +45,8 @@ export default function ChatLayout({ children }: { children: React.ReactNode }) 
   async function handleNewChat() {
     const lastModel =
       typeof window !== "undefined"
-        ? localStorage.getItem("cya_last_model") || "gpt-4o"
-        : "gpt-4o";
+        ? localStorage.getItem("cya_last_model") || "gemini-2.5-flash"
+        : "gemini-2.5-flash";
     const conv = await createConversation(lastModel);
     router.push(`/chat/${conv.id}`);
     setSidebarOpen(false);

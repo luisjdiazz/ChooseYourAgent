@@ -83,6 +83,7 @@ class ApiClient {
       throw new Error(body.detail || `API error: ${res.status}`);
     }
 
+    if (res.status === 204) return undefined as T;
     return res.json();
   }
 
@@ -214,6 +215,18 @@ class ApiClient {
     }
 
     return res;
+  }
+
+  // Image generation
+  async generateImage(prompt: string, size = "1:1"): Promise<{ taskId?: string; error?: boolean; detail?: string }> {
+    return this.fetch("/images/generate", {
+      method: "POST",
+      body: JSON.stringify({ prompt, size }),
+    });
+  }
+
+  async getImageStatus(taskId: string): Promise<Record<string, unknown>> {
+    return this.fetch(`/images/${taskId}`);
   }
 }
 

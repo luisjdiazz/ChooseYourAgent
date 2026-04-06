@@ -43,6 +43,9 @@ export function ModelSelector({ value, onChange, compact }: Props) {
         <span className="truncate">
           {currentModel?.name || value}
         </span>
+        {currentModel?.cost && (
+          <span className="text-[10px] text-muted">{currentModel.cost}</span>
+        )}
         <svg
           className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`}
           fill="none"
@@ -54,7 +57,7 @@ export function ModelSelector({ value, onChange, compact }: Props) {
       </button>
 
       {open && (
-        <div className="absolute bottom-full left-0 z-50 mb-2 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-sidebar shadow-xl">
+        <div className="absolute bottom-full left-0 z-50 mb-2 max-h-80 w-72 overflow-y-auto rounded-xl border border-border bg-sidebar shadow-xl">
           {providers.map((provider) => (
             <div key={provider}>
               <div className="sticky top-0 bg-sidebar px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -71,13 +74,28 @@ export function ModelSelector({ value, onChange, compact }: Props) {
                       localStorage.setItem("cya_last_model", model.id);
                     }
                   }}
-                  className={`w-full px-3 py-2 text-left text-sm transition-colors hover:bg-card-bg ${
+                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors hover:bg-card-bg ${
                     model.id === value
                       ? "bg-accent/10 text-accent"
                       : "text-white"
                   }`}
                 >
-                  {model.name}
+                  <span className="flex items-center gap-2">
+                    {model.name}
+                    {model.status === "intermittent" && (
+                      <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 text-[9px] font-medium text-yellow-400">
+                        unstable
+                      </span>
+                    )}
+                    {model.type === "image" && (
+                      <span className="rounded bg-purple-500/20 px-1.5 py-0.5 text-[9px] font-medium text-purple-400">
+                        image
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[10px] text-muted">
+                    {model.cost}
+                  </span>
                 </button>
               ))}
             </div>

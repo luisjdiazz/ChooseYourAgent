@@ -12,9 +12,9 @@ export default function NewChatPage() {
   const [message, setMessage] = useState("");
   const [model, setModel] = useState(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("cya_last_model") || "gpt-4o";
+      return localStorage.getItem("cya_last_model") || "gemini-2.5-flash";
     }
-    return "gpt-4o";
+    return "gemini-2.5-flash";
   });
   const [sending, setSending] = useState(false);
 

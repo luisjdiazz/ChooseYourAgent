@@ -49,6 +49,9 @@ async def send_message(
         api_messages.append({"role": "system", "content": conv.system_prompt})
     for msg in conv.messages:
         api_messages.append({"role": msg.role, "content": msg.content})
+    # Always include the current user message (may not be in conv.messages yet)
+    if not api_messages or api_messages[-1].get("content") != message_text:
+        api_messages.append({"role": "user", "content": message_text})
 
     # Update conversation model and timestamp
     conv.model = model
@@ -60,17 +63,21 @@ async def send_message(
     full_response = ""
     total_tokens = None
 
-    async for chunk in stream_chat_completion(api_key, model, api_messages):
-        if chunk.get("error"):
-            yield f"data: {json.dumps(chunk)}\n\n"
-            return
-        if chunk.get("token"):
-            full_response += chunk["token"]
-            yield f"data: {json.dumps({'token': chunk['token']})}\n\n"
-        if chunk.get("usage"):
-            total_tokens = chunk["usage"].get("total_tokens")
-        if chunk.get("done"):
-            break
+    try:
+        async for chunk in stream_chat_completion(api_key, model, api_messages):
+            if chunk.get("error"):
+                yield f"data: {json.dumps(chunk)}\n\n"
+                return
+            if chunk.get("token"):
+                full_response += chunk["token"]
+                yield f"data: {json.dumps({'token': chunk['token']})}\n\n"
+            if chunk.get("usage"):
+                total_tokens = chunk["usage"].get("total_tokens")
+            if chunk.get("done"):
+                break
+    except Exception as e:
+        yield f"data: {json.dumps({'error': True, 'detail': str(e)})}\n\n"
+        return
 
     # Save assistant message
     if full_response:
